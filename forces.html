@@ -571,7 +571,7 @@
           ctx.fillStyle = '#f43f5e';
           ctx.fillRect(stopX + 16, cy - 38, 10, 76);
           ctx.font = '700 12px Rubik, sans-serif';
-          ctx.fillText('Стопор 10 см', stopX - 18, cy - 48);
+          ctx.fillText('Стопор 10 см', stopX + 12, cy - 46);
         }
 
         drawSpring(wallX, cy, endX, 11, 22, state.solved ? '#2dd4bf' : '#38bdf8');
@@ -581,7 +581,13 @@
         ctx.fillStyle = '#060811'; ctx.font = '700 12px Unbounded, sans-serif';
         ctx.fillText('⇄', endX - 7, cy + 4);
 
-        drawArrow(endX - 18, cy - 42, endX - 18 - activeCm * 3.8, cy - 42, '#f43f5e', `Fупр (Δl = ${Math.round(activeCm)} см)`);
+        const arrowY = cy - 72;
+        const arrowEndX = endX - 18 - activeCm * 3.8;
+        drawArrow(endX - 18, arrowY, arrowEndX, arrowY, '#f43f5e', '');
+        ctx.fillStyle = '#f43f5e';
+        ctx.font = '700 13px Rubik, sans-serif';
+        ctx.fillText(`Fупр (Δl = ${Math.round(activeCm)} см)`, Math.max(85, arrowEndX - 25), arrowY - 10);
+        
         ctx.fillStyle = '#cbd5e1'; ctx.font = '13px Rubik, sans-serif';
         ctx.fillText(state.solved ? 'Лебёдка вытянула пружину! Засов открыт!' : 'Потяните жёлтую ручку мышкой/пальцем вправо (до стопора 10 см)', 85, 36);
       }
@@ -610,8 +616,22 @@
         ctx.fillStyle = '#f8fafc'; ctx.font = '700 13px Unbounded, sans-serif';
         ctx.fillText('10 кг', puckX + 12, 109);
 
-        drawArrow(puckX + 70, 104, puckX + 70 + state.testPushN * 2.2, 104, '#2dd4bf', `Fтяги = ${state.testPushN} Н`);
-        drawArrow(puckX, 116, puckX - fCurrent * 2.2, 116, '#f43f5e', fricLabel);
+        drawArrow(puckX + 70, 104, puckX + 70 + state.testPushN * 2.2, 104, '#2dd4bf', '');
+        drawArrow(puckX, 116, puckX - fCurrent * 2.2, 116, '#f43f5e', '');
+
+        ctx.save();
+        ctx.font = '700 13px Rubik, sans-serif';
+
+        // Правая подпись строго справа от ящика (никогда не залезет на рамку)
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#2dd4bf';
+        ctx.fillText(`Fтяги = ${state.testPushN} Н`, puckX + 78, 92);
+
+        // Левая подпись строго слева от ящика (никогда не наедет на "10 кг")
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillText(fricLabel, puckX - 8, 92);
+        ctx.restore();
 
         ctx.fillStyle = sc.col; ctx.font = '700 13px Rubik, sans-serif';
         ctx.fillText(`Тест: ${sc.label}`, 60, 32);
