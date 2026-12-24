@@ -252,6 +252,7 @@
       testPullN: 20,
       highlightWagon: 0,
       wallPressCm: 5,
+      wallDropOffset: 0,
       winAnimProgress: 0,
       vasyaMapX: 110,
       tasks: []
@@ -305,17 +306,17 @@
         },
         {
           shortName: '2. Тягач и трение',
-          simTitle: 'СТЕНД 2: ПРУЖИННЫЙ ТЯГАЧ НА ТРЕКЕ',
-          gateTitle: 'ШЛЮЗ №2: РАВНОМЕРНОЕ ДВИЖЕНИЕ С ТРЕНИЕМ',
-          story: `На тестовом стенде сверху можно проверить, как ведёт себя тело массой 10 кг на полу с коэффициентом трения <b>μ = ${mu2}</b> при разной силе тяги. Снизу — боевой тягач.`,
-          question: `Контейнер массой <b>${m2} кг</b> равномерно тянут по горизонтальному полу (<b>μ = ${mu2}</b>) с помощью пружины жёсткостью <b>k = ${k2} Н/м</b>. На сколько <b>сантиметров</b> растянута пружина при движении?`,
+          simTitle: 'СТЕНД 2: ОПРЕДЕЛЕНИЕ КОЭФФИЦИЕНТА ТРЕНИЯ μ',
+          gateTitle: 'ШЛЮЗ №2: ПРУЖИННЫЙ ТЯГАЧ НА ТРЕКЕ',
+          story: `Коэффициент трения покрытия <b>μ</b> на этом участке стёрт. Плавно увеличивайте силу тяги на тестовом стенде для шайбы <b>10 кг</b> и поймайте порог начала скольжения, чтобы вычислить <b>μ</b>.`,
+          question: `Определите по стенду коэффициент трения <b>μ</b> этого покрытия, а затем рассчитайте: на сколько <b>сантиметров</b> растянется пружина жёсткостью <b>k = ${k2} Н/м</b> при равномерном движении контейнера массой <b>${m2} кг</b>?`,
           unit: 'см',
           m: m2, mu: mu2, k: k2,
           answer: ansCm2,
           diagnose: (val) => {
             if (Math.abs(val - ansCm2 / 100) < 0.005) return 'Проверьте единицы измерения: ответ нужно ввести в сантиметрах, а не в метрах.';
-            if (Math.abs(val - fFric2) < 0.5) return 'Вы нашли только силу трения (в Н). Сделайте второй шаг: найдите удлинение пружины в сантиметрах.';
-            return 'Неверный код. Свяжите силу трения скольжения и силу упругости пружины при равномерном движении.';
+            if (Math.abs(val - mu2) < 0.02) return 'Вы ввели сам коэффициент трения μ. Сделайте следующий шаг: найдите растяжение пружины для контейнера.';
+            return 'Неверный код. Сначала найдите порог срыва шайбы 10 кг на стенде (Fтр = μ·N), затем вычислите растяжение пружины.';
           }
         },
         {
@@ -540,7 +541,7 @@
         ctx.fillText(isMoving ? `Fтр скольж = ${fCur} Н` : `Fтр покоя = ${fCur} Н`, puckX - 8, 90);
         ctx.textAlign = 'left';
 
-        ctx.fillStyle = '#cbd5e1'; ctx.fillText(`Тест покрытия (μ = ${t.mu}):`, 60, 30);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText(state.solved ? `Тест покрытия (μ = ${t.mu}):` : 'Тест покрытия (μ = [СКРЫТО]):', 60, 30);
         ctx.fillStyle = isMoving ? '#2dd4bf' : '#94a3b8';
         ctx.fillText(isMoving ? '▶ СКОЛЬЖЕНИЕ' : '■ ПОКОЙ', 430, 30);
 
@@ -564,7 +565,7 @@
         const shift = state.winAnimProgress * 110;
         ctx.fillStyle = '#64748b'; ctx.fillRect(40, 240, 560, 10);
 
-        const w2x = 85 + shift;
+        const w2x = 115 + shift;
         const hl2 = state.highlightWagon === 0 || state.highlightWagon === 2;
         ctx.fillStyle = hl2 ? 'rgba(167, 139, 250, 0.22)' : '#1e293b';
         ctx.strokeStyle = hl2 ? '#a78bfa' : '#475569';
@@ -589,48 +590,100 @@
 
         drawArrow(w1x + 115, 202, w1x + 175, 202, '#2dd4bf', 'Fтяги (v = const)', 'left');
         if (hl2) {
-          drawArrow(w2x, 218, w2x - 45, 218, '#f43f5e', `Fтр₂ (μ=${t.mu})`, 'right');
+          drawArrow(w2x, 218, w2x - 45, 218, '#f43f5e', '');
+          ctx.save();
+          ctx.fillStyle = '#f43f5e';
+          ctx.font = '700 13px Rubik, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Fтр₂ (μ=${t.mu})`, w2x - 65, 198);
+          ctx.restore();
         }
         ctx.fillStyle = '#cbd5e1'; ctx.font = '13px Rubik, sans-serif';
         ctx.fillText(state.solved ? `Пружина между вагонами растянута на ${t.answer} см!` : 'Равномерное движение вправо по рельсам (μ = ' + t.mu + ')', 60, 42);
       }
 
+      // ЭТАП 4: ПРИЖИМ БЛОКА К ВЕРТИКАЛЬНОЙ СТЕНЕ ГОРИЗОНТАЛЬНОЙ ПРУЖИНОЙ
       else if (state.stage === 3) {
-        const wallX = 460;
-        ctx.fillStyle = '#475569'; ctx.fillRect(wallX, 45, 24, 250);
-        ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Rubik, sans-serif';
-        ctx.fillText(`Стена (μ=${t.mu})`, wallX - 25, 35);
+        const wallX = 470;
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(wallX, 35, 24, 275);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 12px Rubik, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Стена (μ=${t.mu})`, wallX + 12, 24);
+        ctx.textAlign = 'left';
 
         const activeCm = state.solved ? t.answer : state.wallPressCm;
-        const nTest = Math.round(t.k * (activeCm / 100));
-        const fFricMax = Math.round(t.mu * nTest);
+        const nForce = Math.round(t.k * (activeCm / 100));
+        const fFricMax = Math.round(t.mu * nForce);
         const fGrav = t.m * 10;
         const holds = fFricMax >= fGrav;
 
-        const blockY = holds ? 125 : 165;
+        // Если прижим слабый — блок плавно соскальзывает вниз вдоль стены!
+        if (!holds && state.wallDropOffset < 130) {
+          state.wallDropOffset = Math.min(130, state.wallDropOffset + 3.2);
+          requestAnimationFrame(renderCanvas);
+        } else if (holds) {
+          state.wallDropOffset = 0;
+        }
+
+        const blockY = 75 + state.wallDropOffset;
         const bx = wallX - 78;
-        const spStart = 120;
-        const spEnd = bx;
+        const spStart = 125;
 
-        ctx.fillStyle = '#334155'; ctx.fillRect(spStart - 16, blockY + 10, 16, 65);
-        drawSpringH(spStart, blockY + 42, spEnd, 11, 16, holds ? '#2dd4bf' : '#a78bfa');
-        ctx.fillStyle = '#a78bfa'; ctx.font = '700 13px Rubik, sans-serif';
-        ctx.fillText(`k = ${t.k} Н/м | Сжатие: ${activeCm} см`, spStart, blockY - 12);
+        // Левый упор и сжатая пружина
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(spStart - 16, blockY + 10, 16, 65);
+        drawSpringH(spStart, blockY + 42, bx, 11, 16, holds ? '#2dd4bf' : '#a78bfa');
 
+        ctx.fillStyle = '#a78bfa';
+        ctx.font = '700 13px Rubik, sans-serif';
+        ctx.fillText(`k = ${t.k} Н/м | Сжатие: ${activeCm} см`, spStart - 15, blockY - 12);
+
+        // Блок у стены
         ctx.fillStyle = holds ? 'rgba(45, 212, 191, 0.25)' : '#1e293b';
         ctx.strokeStyle = holds ? '#2dd4bf' : '#fbbf24';
         ctx.lineWidth = 3;
-        ctx.fillRect(bx, blockY, 78, 84); ctx.strokeRect(bx, blockY, 78, 84);
-        ctx.fillStyle = '#f8fafc'; ctx.font = '700 15px Unbounded, sans-serif';
-        ctx.fillText(`${t.m} кг`, bx + 16, blockY + 47);
+        ctx.fillRect(bx, blockY, 78, 84);
+        ctx.strokeRect(bx, blockY, 78, 84);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 15px Unbounded, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${t.m} кг`, bx + 39, blockY + 47);
+        ctx.textAlign = 'left';
 
-        drawArrow(bx + 39, blockY + 84, bx + 39, blockY + 135, '#f43f5e', `mg = ${fGrav} Н`, 'left');
-        drawArrow(wallX - 4, blockY + 25, wallX - 4, blockY - 25, '#2dd4bf', `Fтр.макс = ${fFricMax} Н`, 'right');
-        drawArrow(bx, blockY + 42, bx + 42, blockY + 42, '#38bdf8', `Fупр=${nTest}Н`, 'right');
+        // 1. Сила упругости сжатой пружины (действует на блок ВПРАВО)
+        drawArrow(bx - 42, blockY + 42, bx - 2, blockY + 42, '#38bdf8', '');
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 12px Rubik, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Fупр = ${nForce} Н ➔`, bx - 10, blockY + 24);
 
+        // 2. Сила реакции опоры стены (действует на блок ВЛЕВО)
+        drawArrow(wallX + 42, blockY + 42, wallX + 2, blockY + 42, '#fbbf24', '');
+        ctx.fillStyle = '#fbbf24';
+        ctx.textAlign = 'left';
+        ctx.fillText(`⬅ N = ${nForce} Н`, wallX + 30, blockY + 46);
+
+        // 3. Сила тяжести (действует ВНИЗ)
+        drawArrow(bx + 39, blockY + 84, bx + 39, blockY + 132, '#f43f5e', '');
+        ctx.fillStyle = '#f43f5e';
+        ctx.textAlign = 'right';
+        ctx.fillText(`mg = ${fGrav} Н`, bx + 28, blockY + 124);
+
+        // 4. Сила трения (действует ВВЕРХ вдоль стены)
+        const fFricShown = holds ? fGrav : fFricMax;
+        const fricText = holds ? `Fтр покоя = ${fFricShown} Н` : `Fтр скольж = ${fFricShown} Н`;
+        drawArrow(wallX - 4, blockY + 22, wallX - 4, blockY - 26, '#2dd4bf', '');
+        ctx.fillStyle = '#2dd4bf';
+        ctx.textAlign = 'right';
+        ctx.fillText(fricText, wallX - 14, blockY - 12);
+        ctx.textAlign = 'left';
+
+        // Статус снизу слева (целиком помещается в кадр)
         ctx.fillStyle = holds ? '#2dd4bf' : '#f43f5e';
         ctx.font = '700 13px Unbounded, sans-serif';
-        ctx.fillText(holds ? '✅ БЛОК УДЕРЖИВАЕТСЯ НА СТЕНЕ!' : '⚠️ СЛАБЫЙ ПРИЖИМ: БЛОК СКОЛЬЗИТ ВНИЗ', 50, 315);
+        ctx.fillText(holds ? '✅ БЛОК УДЕРЖИВАЕТСЯ НА СТЕНЕ!' : '⚠️ СЛАБЫЙ ПРИЖИМ: БЛОК ПАДАЕТ ВНИЗ!', 32, 326);
       }
     }
     function buildToolbar() {
@@ -668,8 +721,14 @@
           <span>Тест сжатия пружины: <b>${state.wallPressCm} см</b> (ограничитель 12 см)</span>
           <input type="range" min="2" max="12" value="${state.wallPressCm}" id="wallSl4" style="flex:1;" />
         </div>`;
-        document.getElementById('wallSl4').oninput = (e) => { state.wallPressCm = Number(e.target.value); buildToolbar(); renderCanvas(); };
+        document.getElementById('wallSl4').oninput = (e) => {
+          state.wallPressCm = Number(e.target.value);
+          state.wallDropOffset = 0;
+          buildToolbar();
+          renderCanvas();
+        };
       }
+
     }
 
     function moveVasyaOnMap(targetX) {
@@ -690,6 +749,7 @@
       state.solved = false;
       state.attempts = 0;
       state.winAnimProgress = 0;
+      state.wallDropOffset = 0;
 
       const t = state.tasks[idx];
       document.getElementById('simTitle').textContent = t.simTitle;
