@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DK Lab — Операция: Вектор 2.0 (Инженерный уровень)</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Квест DK Lab — Операция: Вектор 2.0 (Профи-уровень)" />
+  <meta property="og:description" content="Сложные комбинированные задачи на силы в 2–3 действия: сними показания с приборов, свяжи законы физики и взломай 4 инженерных шлюза!" />
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #060811;
+      --bg-card: #0f172a;
+      --bg-panel: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --rose: #f43f5e;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: radial-gradient(circle at 80% 15%, #1e1b4b 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+    .app-wrap { width: 100%; max-width: 1140px; display: flex; flex-direction: column; gap: 12px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(15, 23, 42, 0.94); border: 2px solid var(--border); border-radius: 18px; padding: 10px 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: var(--bg-panel); border: 2px solid var(--purple); border-radius: 12px;
+      padding: 6px 12px; font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 16px;
+    }
+    .brand-badge span { color: var(--amber); }
+    .mission-title { font-family: 'Unbounded', sans-serif; font-size: 16px; color: var(--purple); }
+    .pro-pill {
+      display: inline-block; background: rgba(167, 139, 250, 0.18); border: 1.5px solid var(--purple);
+      color: var(--purple); font-size: 11px; font-family: 'Unbounded', sans-serif; padding: 3px 8px; border-radius: 8px; margin-left: 6px;
+    }
+    .btn {
+      font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 14px; border: none;
+      border-radius: 12px; padding: 10px 16px; cursor: pointer; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-tablet { background: rgba(251, 191, 36, 0.16); border: 2px solid var(--amber); color: var(--amber); }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #0d9488); color: #fff;
+      font-family: 'Unbounded', sans-serif; font-size: 13px; padding: 12px 20px;
+    }
+    .btn-primary:hover { box-shadow: 0 0 18px rgba(167, 139, 250, 0.45); }
+
+    .map-card {
+      background: rgba(15, 23, 42, 0.94); border: 2px solid var(--border); border-radius: 18px;
+      padding: 10px 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .map-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Unbounded', sans-serif; font-size: 12px; color: var(--amber);
+    }
+    #mapCanvas {
+      width: 100%; height: 118px; background: #070b16; border: 1.5px solid #263349;
+      border-radius: 14px; display: block;
+    }
+
+    .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+    @media (max-width: 880px) { .main-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(15, 23, 42, 0.94); border: 2px solid var(--border); border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Unbounded', sans-serif; font-size: 13px; color: var(--teal);
+    }
+    #simCanvas {
+      width: 100%; height: 340px; background: #080d1a; border: 2px solid #263349;
+      border-radius: 16px; display: block; touch-action: none;
+    }
+    .sim-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--bg-panel); padding: 10px 14px; border-radius: 14px; font-size: 14px;
+    }
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main);
+      padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .chip.active { border-color: var(--purple); background: rgba(167, 139, 250, 0.22); color: var(--purple); }
+    .task-story {
+      background: rgba(30, 41, 59, 0.72); border-left: 4px solid var(--purple);
+      padding: 12px 14px; border-radius: 0 12px 12px 0; font-size: 14.5px; line-height: 1.48; color: #e2e8f0;
+    }
+    .task-question { font-size: 15.5px; font-weight: 700; color: var(--cyan); line-height: 1.45; }
+    .terminal-box {
+      background: #080d1a; border: 2px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .code-input {
+      flex: 1; background: var(--bg-panel); border: 2px solid var(--purple); border-radius: 12px;
+      padding: 11px 14px; color: #fff; font-family: 'Unbounded', sans-serif; font-size: 18px; outline: none;
+    }
+    .unit-badge {
+      font-family: 'Unbounded', sans-serif; font-size: 15px; color: var(--amber);
+      background: var(--bg-panel); padding: 11px 14px; border-radius: 12px; border: 2px solid var(--border);
+    }
+    .feedback {
+      min-height: 44px; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4;
+      background: rgba(30, 41, 59, 0.5); color: var(--text-dim);
+    }
+    .feedback.err { background: rgba(244, 63, 94, 0.16); border: 1.5px solid var(--rose); color: #fda4af; }
+    .feedback.ok { background: rgba(45, 212, 191, 0.16); border: 1.5px solid var(--teal); color: #99f6e4; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border: 2px solid var(--purple); border-radius: 22px;
+      max-width: 640px; width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 0 40px rgba(167, 139, 250, 0.25);
+    }
+    .formula-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .f-item { background: var(--bg-panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .f-item h4 { color: var(--cyan); font-size: 13px; margin-bottom: 4px; }
+    .f-item p { font-family: 'Unbounded', sans-serif; font-size: 14px; color: var(--amber); }
+    .f-item small { display: block; color: var(--text-dim); font-size: 12px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">DK <span>Lab</span></div>
+        <div>
+          <div class="mission-title">ОПЕРАЦИЯ: ВЕКТОР 2.0 <span class="pro-pill">ПРОФИ</span></div>
+          <div style="font-size: 13px; color: var(--text-dim);">Инженерный сектор • Комбинированные задачи в 2–3 действия</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="index.html" class="chip" style="text-decoration:none;">🏠 В меню</a>
+        <button class="chip" id="openBriefBtn">🗺️ Брифинг</button>
+        <button class="btn btn-tablet" id="openTabletBtn">📱 Планшет Васи</button>
+      </div>
+    </header>
+
+    <div class="map-card">
+      <div class="map-hdr">
+        <span>🗺️ ИНЖЕНЕРНЫЙ СЕКТОР DK LAB: ПУТЬ К ЛИФТУ ЭВАКУАЦИИ</span>
+        <span id="mapStatusText" style="color: var(--purple);">Текущая цель: Шлюз №1</span>
+      </div>
+      <canvas id="mapCanvas" width="1100" height="118"></canvas>
+    </div>
+
+    <div class="main-grid" id="mainGrid">
+      <div class="card">
+        <div class="card-hdr">
+          <span id="simTitle">СТЕНД 1: КАЛИБРОВКА ПРУЖИНЫ</span>
+          <span style="color: var(--amber); font-size: 12px;">g ≈ 10 Н/кг</span>
+        </div>
+        <canvas id="simCanvas" width="640" height="340"></canvas>
+        <div class="sim-toolbar" id="simToolbar"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <span id="gateTitle">ШЛЮЗ №1: ТЕЛЕМЕТРИЯ ЖЁСТКОСТИ</span>
+          <span id="attemptBadge" style="color: var(--text-dim); font-size: 12px;">Попыток: 0</span>
+        </div>
+        <div class="task-story" id="taskStory"></div>
+        <div class="task-question" id="taskQuestion"></div>
+
+        <div class="terminal-box">
+          <div style="font-size: 13px; color: var(--text-dim);">Введите итоговый рассчитанный код:</div>
+          <div class="input-row">
+            <input type="number" step="any" class="code-input" id="codeInput" placeholder="Число..." />
+            <div class="unit-badge" id="unitBadge">кг</div>
+            <button class="btn btn-primary" id="submitCodeBtn">ВВЕСТИ КОД</button>
+          </div>
+          <div class="feedback" id="feedbackBox">Снимите показания со стенда слева, выполните расчёт в несколько действий и введите код.</div>
+        </div>
+
+        <button class="btn btn-primary" id="nextStageBtn" style="display: none; width: 100%;">ПЕРЕЙТИ В СЛЕДУЮЩИЙ ОТСЕК ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Брифинг уровня Профи -->
+  <div class="modal-backdrop open" id="briefModal">
+    <div class="modal-box">
+      <h3 style="font-family:'Unbounded',sans-serif; font-size:17px; color:var(--purple);">⚙️ ИНЖЕНЕРНЫЙ СЕКТОР DK LAB (УРОВЕНЬ ПРОФИ)</h3>
+      <p style="color:#e2e8f0; line-height:1.5; font-size:15px;">
+        Здесь нет простых замков в одно действие! Чтобы взломать <b>4 инженерных шлюза</b>, придётся комбинировать формулы и самому снимать показания с приборов:
+      </p>
+      <div class="formula-grid">
+        <div class="f-item"><h4>1. Телеметрия пружины</h4><small>Определи жёсткость k по прибору и рассчитай нужный груз</small></div>
+        <div class="f-item"><h4>2. Пружинный тягач</h4><small>Свяжи силу трения скольжения и растяжение пружины</small></div>
+        <div class="f-item"><h4>3. Сцепка двух вагонов</h4><small>Найди натяжение пружины между двумя движущимися телами</small></div>
+        <div class="f-item"><h4>4. Прижим к стене</h4><small>Удержи блок от падения силой трения за счёт сжатой пружины</small></div>
+      </div>
+      <button class="btn btn-primary" id="startMissionBtn" style="width:100%;">🚀 ПРИСТУПИТЬ К РАСЧЁТАМ</button>
+    </div>
+  </div>
+
+  <!-- Планшет Васи -->
+  <div class="modal-backdrop" id="tabletModal">
+    <div class="modal-box" style="border-color: var(--amber);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-family:'Unbounded',sans-serif; font-size:16px; color:var(--amber);">📱 Планшет физика Васи</h3>
+        <button class="chip" id="closeTabletBtn">✕ Закрыть</button>
+      </div>
+      <div class="formula-grid">
+        <div class="f-item"><h4>1. Сила тяжести</h4><p>Fтяж = m · g</p><small>m — масса (кг), g ≈ 10 Н/кг</small></div>
+        <div class="f-item"><h4>2. Сила упругости</h4><p>Fупр = k · Δl</p><small>k — жёсткость (Н/м), Δl — деформация (м)</small></div>
+        <div class="f-item"><h4>3. Сила трения</h4><p>Fтр = μ · N</p><small>μ — коэф. трения, N — сила реакции опоры (Н)</small></div>
+        <div class="f-item"><h4>4. Равномерное движение</h4><p>Fтяги = Fсопр</p><small>Если скорость постоянна, силы уравновешены</small></div>
+      </div>
+      <div style="background:rgba(56,189,248,0.14); border:1.5px solid var(--cyan); border-radius:12px; padding:10px; font-size:13px; color:#bae6fd;">
+        💡 <b>Подсказка инженера:</b> сила реакции опоры <b>N</b> всегда перпендикулярна поверхности (на горизонтальном полу N = mg, а при прижиме к вертикальной стене N равна силе прижима!).
+      </div>
+    </div>
+  </div>
+  <script>
+    const mapCanvas = document.getElementById('mapCanvas');
+    const mctx = mapCanvas.getContext('2d');
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      stage: 0,
+      solved: false,
+      completedAll: false,
+      attempts: 0,
+      totalAttempts: 0,
+      startTime: Date.now(),
+      testMassKg: 4,
+      testPullN: 20,
+      highlightWagon: 0,
+      wallPressCm: 5,
+      winAnimProgress: 0,
+      vasyaMapX: 110,
+      tasks: []
+    };
+
+    const randInt = (min, max, step = 1) => {
+      const count = Math.floor((max - min) / step) + 1;
+      return min + Math.floor(Math.random() * count) * step;
+    };
+
+    function generateTasks() {
+      const k1 = randInt(200, 500, 100);
+      const targetCm1 = randInt(12, 24, 2);
+      const ansM1 = (k1 * (targetCm1 / 100)) / 10;
+
+      const m2 = randInt(20, 60, 10);
+      const mu2 = [0.2, 0.25, 0.3, 0.4][Math.floor(Math.random() * 4)];
+      const k2 = randInt(200, 500, 100);
+      const fFric2 = m2 * 10 * mu2;
+      const ansCm2 = Math.round((fFric2 / k2) * 100 * 10) / 10;
+
+      const m3_1 = randInt(30, 70, 10);
+      const m3_2 = randInt(10, 40, 10);
+      const mu3 = [0.2, 0.25, 0.3][Math.floor(Math.random() * 3)];
+      const k3 = randInt(100, 250, 50);
+      const fRope3 = m3_2 * 10 * mu3;
+      const ansCm3 = Math.round((fRope3 / k3) * 100 * 10) / 10;
+
+      const mu4 = [0.25, 0.4, 0.5][Math.floor(Math.random() * 3)];
+      const k4 = randInt(200, 500, 100);
+      const m4 = randInt(4, 12, 2);
+      const nNeed4 = (m4 * 10) / mu4;
+      const ansCm4 = Math.round((nNeed4 / k4) * 100 * 10) / 10;
+
+      state.tasks = [
+        {
+          shortName: '1. Телеметрия k',
+          simTitle: 'СТЕНД 1: КАЛИБРОВКА ПРУЖИНЫ (k НЕИЗВЕСТЕН)',
+          gateTitle: 'ШЛЮЗ №1: ОПРЕДЕЛЕНИЕ ЖЁСТКОСТИ И МАССЫ',
+          story: `Жёсткость пружины в техническом паспорте стёрта. Подвешивайте тестовые гири на стенде слева и снимите показания растяжения по линейке, чтобы вычислить коэффициент <b>k</b>.`,
+          question: `Определите по прибору жёсткость пружины, а затем рассчитайте: груз какой <b>массы (в кг)</b> нужно подвесить, чтобы пружина растянулась ровно на <b>${targetCm1} см</b>?`,
+          unit: 'кг',
+          kReal: k1,
+          targetCm: targetCm1,
+          answer: ansM1,
+          diagnose: (val) => {
+            if (Math.abs(val - ansM1 * 10) < 0.2) return 'Вы нашли нужную силу тяжести в ньютонах, а в терминал нужно ввести массу в килограммах.';
+            if (Math.abs(val - k1) < 1) return 'Вы ввели саму жёсткость пружины k. Сделайте второй шаг: найдите массу груза для заданного растяжения.';
+            return 'Неверный расчёт. Сначала определите жёсткость k по тестовой гире на стенде, затем вычислите нужную массу.';
+          }
+        },
+        {
+          shortName: '2. Тягач и трение',
+          simTitle: 'СТЕНД 2: ПРУЖИННЫЙ ТЯГАЧ НА ТРЕКЕ',
+          gateTitle: 'ШЛЮЗ №2: РАВНОМЕРНОЕ ДВИЖЕНИЕ С ТРЕНИЕМ',
+          story: `На тестовом стенде сверху можно проверить, как ведёт себя тело массой 10 кг на полу с коэффициентом трения <b>μ = ${mu2}</b> при разной силе тяги. Снизу — боевой тягач.`,
+          question: `Контейнер массой <b>${m2} кг</b> равномерно тянут по горизонтальному полу (<b>μ = ${mu2}</b>) с помощью пружины жёсткостью <b>k = ${k2} Н/м</b>. На сколько <b>сантиметров</b> растянута пружина при движении?`,
+          unit: 'см',
+          m: m2, mu: mu2, k: k2,
+          answer: ansCm2,
+          diagnose: (val) => {
+            if (Math.abs(val - ansCm2 / 100) < 0.005) return 'Проверьте единицы измерения: ответ нужно ввести в сантиметрах, а не в метрах.';
+            if (Math.abs(val - fFric2) < 0.5) return 'Вы нашли только силу трения (в Н). Сделайте второй шаг: найдите удлинение пружины в сантиметрах.';
+            return 'Неверный код. Свяжите силу трения скольжения и силу упругости пружины при равномерном движении.';
+          }
+        },
+        {
+          shortName: '3. Сцепка вагонов',
+          simTitle: 'СТЕНД 3: СИСТЕМА ДВУХ ВАГОНОВ НА РЕЛЬСАХ',
+          gateTitle: 'ШЛЮЗ №3: ПРУЖИНА МЕЖДУ ВАГОНАМИ',
+          story: `Два грузовых вагона соединены пружинным динамометром и равномерно движутся по рельсам. Переключайте подсветку на стенде, чтобы проанализировать силы, действующие на каждый вагон.`,
+          question: `Первый вагон массой <b>${m3_1} кг</b> и второй вагон массой <b>${m3_2} кг</b> равномерно тянут по рельсам (<b>μ = ${mu3}</b>). Жёсткость пружины <b>между вагонами</b> равна <b>k = ${k3} Н/м</b>. На сколько <b>сантиметров</b> растянута эта пружина?`,
+          unit: 'см',
+          m1: m3_1, m2: m3_2, mu: mu3, k: k3,
+          answer: ansCm3,
+          diagnose: (val) => {
+            const wrongBoth = Math.round((((m3_1 + m3_2) * 10 * mu3) / k3) * 100 * 10) / 10;
+            if (Math.abs(val - wrongBoth) < 0.2) return 'Внимание: вы учли массу обоих вагонов! Подумайте, какой именно вагон тянет пружина, стоящая между ними.';
+            if (Math.abs(val - ansCm3 / 100) < 0.005) return 'Переведите найденное удлинение из метров в сантиметры.';
+            return 'Неверный код. Выделите второй вагон и посмотрите, какая сила уравновешивает его силу трения.';
+          }
+        },
+        {
+          shortName: '4. Прижим к стене',
+          simTitle: 'СТЕНД 4: УДЕРЖАНИЕ БЛОКА У ВЕРТИКАЛЬНОЙ СТЕНЫ',
+          gateTitle: 'ГЛАВНЫЙ ШЛЮЗ №4: БАЛАНС У СТЕНЫ',
+          story: `Блок прижимают к вертикальной стене горизонтальной пружиной. Поэкспериментируйте на стенде: если сжать пружину слабо — блок соскользнёт вниз под действием силы тяжести.`,
+          question: `Блок массой <b>${m4} кг</b> прижимают к вертикальной стене (<b>μ = ${mu4}</b>) горизонтальной пружиной жёсткостью <b>k = ${k4} Н/м</b>. На сколько <b>сантиметров</b> минимум нужно сжать пружину, чтобы блок не упал?`,
+          unit: 'см',
+          m: m4, mu: mu4, k: k4,
+          answer: ansCm4,
+          diagnose: (val) => {
+            if (Math.abs(val - ansCm4 / 100) < 0.005) return 'Ответ получен в метрах — переведите его в сантиметры.';
+            return 'Неверный код. Вспомните, чему равна сила реакции опоры N при горизонтальном прижиме к вертикальной стене.';
+          }
+        }
+      ];
+    }
+    const ROOM_X =;
+
+    function drawMiniVasya(x, y) {
+      mctx.save();
+      mctx.fillStyle = '#f8fafc';
+      mctx.beginPath(); mctx.roundRect(x - 10, y - 4, 20, 22, 5); mctx.fill();
+      mctx.fillStyle = '#a78bfa';
+      mctx.fillRect(x - 2, y, 4, 12);
+      mctx.fillStyle = '#fed7aa';
+      mctx.beginPath(); mctx.arc(x, y - 14, 10, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = '#1e293b';
+      mctx.beginPath();
+      mctx.moveTo(x - 10, y - 18); mctx.lineTo(x - 6, y - 27); mctx.lineTo(x, y - 21);
+      mctx.lineTo(x + 6, y - 27); mctx.lineTo(x + 10, y - 18); mctx.closePath(); mctx.fill();
+      mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 2;
+      mctx.beginPath(); mctx.arc(x - 4, y - 14, 3.5, 0, Math.PI * 2); mctx.arc(x + 4, y - 14, 3.5, 0, Math.PI * 2); mctx.stroke();
+      mctx.restore();
+    }
+
+    function renderMap() {
+      mctx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+      mctx.fillStyle = '#0f172a'; mctx.strokeStyle = '#334155'; mctx.lineWidth = 2;
+      mctx.beginPath(); mctx.roundRect(35, 36, 1030, 56, 14); mctx.fill(); mctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const cx = ROOM_X[i];
+        const isDone = state.completedAll || i < state.stage || (i === state.stage && state.solved);
+        const isCurrent = !state.completedAll && i === state.stage;
+
+        mctx.fillStyle = isDone ? 'rgba(45, 212, 191, 0.14)' : isCurrent ? 'rgba(167, 139, 250, 0.18)' : 'rgba(30, 41, 59, 0.45)';
+        mctx.strokeStyle = isDone ? '#2dd4bf' : isCurrent ? '#a78bfa' : '#334155';
+        mctx.lineWidth = isCurrent ? 2.5 : 1.5;
+        mctx.beginPath(); mctx.roundRect(cx - 72, 22, 144, 82, 12); mctx.fill(); mctx.stroke();
+
+        mctx.fillStyle = isDone ? '#2dd4bf' : isCurrent ? '#a78bfa' : '#94a3b8';
+        mctx.font = '700 11px Unbounded, sans-serif';
+        mctx.textAlign = 'center';
+        mctx.fillText(state.tasks[i].shortName, cx, 15);
+
+        const doorX = cx + 92;
+        if (isDone) {
+          mctx.fillStyle = '#2dd4bf';
+          mctx.fillRect(doorX - 4, 34, 8, 12);
+          mctx.fillRect(doorX - 4, 82, 8, 12);
+          mctx.font = '700 12px Rubik, sans-serif';
+          mctx.fillText('🔓', doorX, 68);
+        } else {
+          mctx.fillStyle = '#f43f5e';
+          mctx.fillRect(doorX - 5, 36, 10, 56);
+          mctx.font = '700 12px Rubik, sans-serif';
+          mctx.fillText('🔒', doorX, 112);
+        }
+      }
+
+      const exitX = ROOM_X[4];
+      mctx.fillStyle = state.completedAll ? 'rgba(251, 191, 36, 0.25)' : 'rgba(30, 41, 59, 0.5)';
+      mctx.strokeStyle = state.completedAll ? '#fbbf24' : '#475569';
+      mctx.lineWidth = 2.5;
+      mctx.beginPath(); mctx.roundRect(exitX - 72, 22, 144, 82, 12); mctx.fill(); mctx.stroke();
+      mctx.fillStyle = state.completedAll ? '#fbbf24' : '#94a3b8';
+      mctx.font = '700 11px Unbounded, sans-serif';
+      mctx.textAlign = 'center';
+      mctx.fillText('ЛИФТ НАВЕРХ', exitX, 15);
+      mctx.font = '22px Rubik, sans-serif';
+      mctx.fillText(state.completedAll ? '🚀🏆' : '🚪', exitX, 72);
+
+      drawMiniVasya(state.vasyaMapX, 68);
+      mctx.textAlign = 'left';
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, label = '', align = 'center') {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 4) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 11 * Math.cos(ang - 0.35), y2 - 11 * Math.sin(ang - 0.35));
+      ctx.lineTo(x2 - 11 * Math.cos(ang + 0.35), y2 - 11 * Math.sin(ang + 0.35));
+      ctx.closePath(); ctx.fill();
+
+      if (label) {
+        ctx.font = '700 13px Rubik, sans-serif';
+        ctx.textAlign = align;
+        const tx = align === 'left' ? x2 + 8 : align === 'right' ? x2 - 8 : (x1 + x2) / 2;
+        const ty = align === 'center' ? Math.min(y1, y2) - 10 : y2 + 4;
+        ctx.fillText(label, tx, ty);
+      }
+      ctx.restore();
+    }
+
+    function drawSpringH(x1, y, x2, coils, radius, color) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x1, y);
+      const step = (x2 - x1) / (coils * 2);
+      for (let i = 1; i < coils * 2; i++) {
+        ctx.lineTo(x1 + i * step, y + (i % 2 === 1 ? -radius : radius));
+      }
+      ctx.lineTo(x2, y); ctx.stroke(); ctx.restore();
+    }
+
+    function drawSpringV(x, y1, y2, coils, radius, color) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x, y1);
+      const step = (y2 - y1) / (coils * 2);
+      for (let i = 1; i < coils * 2; i++) {
+        ctx.lineTo(x + (i % 2 === 1 ? -radius : radius), y1 + i * step);
+      }
+      ctx.lineTo(x, y2); ctx.stroke(); ctx.restore();
+    }
+    function renderCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)'; ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+      const t = state.tasks[state.stage];
+      if (!t) return;
+
+      if (state.stage === 0) {
+        const curMass = state.solved ? t.answer : state.testMassKg;
+        const dlCm = ((curMass * 10) / t.kReal) * 100;
+        const topY = 42;
+        const baseLen = 75;
+        const endY = topY + baseLen + dlCm * 5.2;
+
+        ctx.fillStyle = '#475569'; ctx.fillRect(140, 32, 160, 10);
+        const zeroY = topY + baseLen;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(285, zeroY); ctx.lineTo(285, 310); ctx.stroke();
+        for (let cm = 0; cm <= 30; cm += 5) {
+          const sy = zeroY + cm * 5.2;
+          ctx.beginPath(); ctx.moveTo(280, sy); ctx.lineTo(294, sy); ctx.stroke();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '12px Rubik, sans-serif';
+          ctx.fillText(`${cm} см`, 300, sy + 4);
+        }
+
+        ctx.setLineDash([5, 5]); ctx.strokeStyle = '#fbbf24';
+        ctx.beginPath(); ctx.moveTo(220, endY); ctx.lineTo(285, endY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawSpringV(220, topY, endY, 10, 16, state.solved ? '#2dd4bf' : '#a78bfa');
+
+        ctx.fillStyle = state.solved ? 'rgba(45, 212, 191, 0.25)' : '#1e293b';
+        ctx.strokeStyle = state.solved ? '#2dd4bf' : '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.fillRect(182, endY, 76, 52); ctx.strokeRect(182, endY, 76, 52);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 15px Unbounded, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${curMass} кг`, 220, endY + 31);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#334155';
+        ctx.fillRect(380, 55, 225, 135); ctx.strokeRect(380, 55, 225, 135);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '700 13px Unbounded, sans-serif';
+        ctx.fillText('ДАТЧИК СТЕНДА:', 396, 82);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 15px Rubik, sans-serif';
+        ctx.fillText(`Масса гири: ${curMass} кг`, 396, 114);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`Растяжение Δl: ${dlCm.toFixed(1)} см`, 396, 144);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '13px Rubik, sans-serif';
+        ctx.fillText(state.solved ? `Жёсткость k = ${t.kReal} Н/м` : 'Жёсткость k: [СКРЫТО]', 396, 172);
+      }
+
+      else if (state.stage === 1) {
+        const fMaxTest = Math.round(t.mu * 100);
+        const isMoving = state.testPullN > fMaxTest;
+        const fCur = isMoving ? fMaxTest : state.testPullN;
+        const puckX = isMoving ? 150 + ((state.testPullN - fMaxTest) / 50) * 230 : 150;
+
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(60, 125, 520, 8);
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+        ctx.fillRect(puckX, 80, 68, 45); ctx.strokeRect(puckX, 80, 68, 45);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 13px Unbounded, sans-serif';
+        ctx.fillText('10 кг', puckX + 11, 107);
+
+        drawArrow(puckX + 68, 102, puckX + 68 + state.testPullN * 2.2, 102, '#2dd4bf', '');
+        drawArrow(puckX, 112, puckX - fCur * 2.2, 112, '#f43f5e', '');
+
+        ctx.font = '700 13px Rubik, sans-serif';
+        ctx.textAlign = 'left'; ctx.fillStyle = '#2dd4bf';
+        ctx.fillText(`Fтяги = ${state.testPullN} Н`, puckX + 76, 90);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#f43f5e';
+        ctx.fillText(isMoving ? `Fтр скольж = ${fCur} Н` : `Fтр покоя = ${fCur} Н`, puckX - 8, 90);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText(`Тест покрытия (μ = ${t.mu}):`, 60, 30);
+        ctx.fillStyle = isMoving ? '#2dd4bf' : '#94a3b8';
+        ctx.fillText(isMoving ? '▶ СКОЛЬЖЕНИЕ' : '■ ПОКОЙ', 430, 30);
+
+        ctx.fillStyle = '#64748b'; ctx.fillRect(60, 292, 520, 10);
+        const bx = 110 + state.winAnimProgress * 190;
+        ctx.fillStyle = state.solved ? 'rgba(45, 212, 191, 0.25)' : '#1e293b';
+        ctx.strokeStyle = state.solved ? '#2dd4bf' : '#a78bfa';
+        ctx.fillRect(bx, 224, 105, 68); ctx.strokeRect(bx, 224, 105, 68);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 15px Unbounded, sans-serif';
+        ctx.fillText(`${t.m} кг`, bx + 22, 263);
+
+        const spLen = state.solved ? 135 : 85;
+        drawSpringH(bx + 105, 258, bx + 105 + spLen, 9, 14, '#38bdf8');
+        ctx.fillStyle = '#38bdf8'; ctx.font = '700 13px Rubik, sans-serif';
+        ctx.fillText(`k = ${t.k} Н/м`, bx + 115, 232);
+        ctx.fillStyle = '#a78bfa';
+        ctx.fillText(state.solved ? `Равномерный ход! Δl = ${t.answer} см` : 'Боевой тягач: равномерное движение (v = const)', 60, 192);
+      }
+
+      else if (state.stage === 2) {
+        const shift = state.winAnimProgress * 110;
+        ctx.fillStyle = '#64748b'; ctx.fillRect(40, 240, 560, 10);
+
+        const w2x = 85 + shift;
+        const hl2 = state.highlightWagon === 0 || state.highlightWagon === 2;
+        ctx.fillStyle = hl2 ? 'rgba(167, 139, 250, 0.22)' : '#1e293b';
+        ctx.strokeStyle = hl2 ? '#a78bfa' : '#475569';
+        ctx.lineWidth = 3;
+        ctx.fillRect(w2x, 165, 105, 75); ctx.strokeRect(w2x, 165, 105, 75);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 14px Unbounded, sans-serif';
+        ctx.fillText(`m₂=${t.m2}кг`, w2x + 12, 207);
+
+        const spX1 = w2x + 105;
+        const spX2 = spX1 + (state.solved ? 115 : 85);
+        drawSpringH(spX1, 202, spX2, 8, 13, '#fbbf24');
+        ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px Rubik, sans-serif';
+        ctx.fillText(`k=${t.k} Н/м`, spX1 + 14, 178);
+
+        const w1x = spX2;
+        const hl1 = state.highlightWagon === 0 || state.highlightWagon === 1;
+        ctx.fillStyle = hl1 ? 'rgba(56, 189, 248, 0.22)' : '#1e293b';
+        ctx.strokeStyle = hl1 ? '#38bdf8' : '#475569';
+        ctx.fillRect(w1x, 165, 115, 75); ctx.strokeRect(w1x, 165, 115, 75);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 14px Unbounded, sans-serif';
+        ctx.fillText(`m₁=${t.m1}кг`, w1x + 15, 207);
+
+        drawArrow(w1x + 115, 202, w1x + 175, 202, '#2dd4bf', 'Fтяги (v = const)', 'left');
+        if (hl2) {
+          drawArrow(w2x, 218, w2x - 45, 218, '#f43f5e', `Fтр₂ (μ=${t.mu})`, 'right');
+        }
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '13px Rubik, sans-serif';
+        ctx.fillText(state.solved ? `Пружина между вагонами растянута на ${t.answer} см!` : 'Равномерное движение вправо по рельсам (μ = ' + t.mu + ')', 60, 42);
+      }
+
+      else if (state.stage === 3) {
+        const wallX = 460;
+        ctx.fillStyle = '#475569'; ctx.fillRect(wallX, 45, 24, 250);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Rubik, sans-serif';
+        ctx.fillText(`Стена (μ=${t.mu})`, wallX - 25, 35);
+
+        const activeCm = state.solved ? t.answer : state.wallPressCm;
+        const nTest = Math.round(t.k * (activeCm / 100));
+        const fFricMax = Math.round(t.mu * nTest);
+        const fGrav = t.m * 10;
+        const holds = fFricMax >= fGrav;
+
+        const blockY = holds ? 125 : 165;
+        const bx = wallX - 78;
+        const spStart = 120;
+        const spEnd = bx;
+
+        ctx.fillStyle = '#334155'; ctx.fillRect(spStart - 16, blockY + 10, 16, 65);
+        drawSpringH(spStart, blockY + 42, spEnd, 11, 16, holds ? '#2dd4bf' : '#a78bfa');
+        ctx.fillStyle = '#a78bfa'; ctx.font = '700 13px Rubik, sans-serif';
+        ctx.fillText(`k = ${t.k} Н/м | Сжатие: ${activeCm} см`, spStart, blockY - 12);
+
+        ctx.fillStyle = holds ? 'rgba(45, 212, 191, 0.25)' : '#1e293b';
+        ctx.strokeStyle = holds ? '#2dd4bf' : '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.fillRect(bx, blockY, 78, 84); ctx.strokeRect(bx, blockY, 78, 84);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 15px Unbounded, sans-serif';
+        ctx.fillText(`${t.m} кг`, bx + 16, blockY + 47);
+
+        drawArrow(bx + 39, blockY + 84, bx + 39, blockY + 135, '#f43f5e', `mg = ${fGrav} Н`, 'left');
+        drawArrow(wallX - 4, blockY + 25, wallX - 4, blockY - 25, '#2dd4bf', `Fтр.макс = ${fFricMax} Н`, 'right');
+        drawArrow(bx, blockY + 42, bx + 42, blockY + 42, '#38bdf8', `Fупр=${nTest}Н`, 'right');
+
+        ctx.fillStyle = holds ? '#2dd4bf' : '#f43f5e';
+        ctx.font = '700 13px Unbounded, sans-serif';
+        ctx.fillText(holds ? '✅ БЛОК УДЕРЖИВАЕТСЯ НА СТЕНЕ!' : '⚠️ СЛАБЫЙ ПРИЖИМ: БЛОК СКОЛЬЗИТ ВНИЗ', 50, 315);
+      }
+    }
+    function buildToolbar() {
+      const tb = document.getElementById('simToolbar');
+      tb.innerHTML = '';
+
+      if (state.stage === 0) {
+        tb.innerHTML = `<span>Подвесить тестовую гирю:</span>
+          <div class="chip-group">
+            <button class="chip ${state.testMassKg === 2 ? 'active' : ''}" data-m="2">2 кг</button>
+            <button class="chip ${state.testMassKg === 4 ? 'active' : ''}" data-m="4">4 кг</button>
+            <button class="chip ${state.testMassKg === 6 ? 'active' : ''}" data-m="6">6 кг</button>
+          </div>`;
+        tb.querySelectorAll('[data-m]').forEach(btn => {
+          btn.onclick = () => { state.testMassKg = Number(btn.dataset.m); buildToolbar(); renderCanvas(); };
+        });
+      } else if (state.stage === 1) {
+        tb.innerHTML = `<div style="display:flex; align-items:center; gap:10px; width:100%;">
+          <span>Тест тяги (шайба 10 кг): <b>${state.testPullN} Н</b></span>
+          <input type="range" min="0" max="60" value="${state.testPullN}" id="pullSl2" style="flex:1;" />
+        </div>`;
+        document.getElementById('pullSl2').oninput = (e) => { state.testPullN = Number(e.target.value); buildToolbar(); renderCanvas(); };
+      } else if (state.stage === 2) {
+        tb.innerHTML = `<span>Выделить тело системы:</span>
+          <div class="chip-group">
+            <button class="chip ${state.highlightWagon === 0 ? 'active' : ''}" data-w="0">Оба вагона</button>
+            <button class="chip ${state.highlightWagon === 1 ? 'active' : ''}" data-w="1">Вагон m₁</button>
+            <button class="chip ${state.highlightWagon === 2 ? 'active' : ''}" data-w="2">Вагон m₂</button>
+          </div>`;
+        tb.querySelectorAll('[data-w]').forEach(btn => {
+          btn.onclick = () => { state.highlightWagon = Number(btn.dataset.w); buildToolbar(); renderCanvas(); };
+        });
+      } else if (state.stage === 3) {
+        tb.innerHTML = `<div style="display:flex; align-items:center; gap:10px; width:100%;">
+          <span>Тест сжатия пружины: <b>${state.wallPressCm} см</b> (ограничитель 12 см)</span>
+          <input type="range" min="2" max="12" value="${state.wallPressCm}" id="wallSl4" style="flex:1;" />
+        </div>`;
+        document.getElementById('wallSl4').oninput = (e) => { state.wallPressCm = Number(e.target.value); buildToolbar(); renderCanvas(); };
+      }
+    }
+
+    function moveVasyaOnMap(targetX) {
+      const startX = state.vasyaMapX;
+      const startTime = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / 650);
+        const ease = 1 - Math.pow(1 - p, 3);
+        state.vasyaMapX = startX + (targetX - startX) * ease;
+        renderMap();
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function loadStage(idx) {
+      state.stage = idx;
+      state.solved = false;
+      state.attempts = 0;
+      state.winAnimProgress = 0;
+
+      const t = state.tasks[idx];
+      document.getElementById('simTitle').textContent = t.simTitle;
+      document.getElementById('gateTitle').textContent = t.gateTitle;
+      document.getElementById('attemptBadge').textContent = 'Попыток: 0';
+      document.getElementById('taskStory').innerHTML = t.story;
+      document.getElementById('taskQuestion').innerHTML = t.question;
+      document.getElementById('unitBadge').textContent = t.unit;
+      document.getElementById('mapStatusText').textContent = `Текущая цель: Шлюз №${idx + 1} (${t.shortName})`;
+
+      const inp = document.getElementById('codeInput');
+      inp.value = ''; inp.disabled = false;
+      document.getElementById('submitCodeBtn').disabled = false;
+      document.getElementById('nextStageBtn').style.display = 'none';
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback';
+      fb.textContent = 'Снимите показания со стенда слева, выполните расчёт в несколько действий и введите код.';
+
+      buildToolbar();
+      renderCanvas();
+      moveVasyaOnMap(ROOM_X[idx]);
+    }
+
+    function animateUnlock() {
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / 700);
+        state.winAnimProgress = 1 - Math.pow(1 - p, 3);
+        renderCanvas();
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function showVictoryScreen() {
+      state.completedAll = true;
+      document.getElementById('mapStatusText').textContent = '🎉 ИНЖЕНЕРНЫЙ СЕКТОР ПРОЙДЕН!';
+      moveVasyaOnMap(ROOM_X[4]);
+
+      const sec = Math.round((Date.now() - state.startTime) / 1000);
+      document.getElementById('mainGrid').innerHTML = `
+        <div class="card" style="grid-column: 1 / -1; align-items: center; text-align: center; padding: 34px 20px;">
+          <div style="font-size: 46px;">🏆</div>
+          <h2 style="font-family:'Unbounded',sans-serif; color:var(--teal); font-size:24px;">БРАВО! ИНЖЕНЕРНЫЙ УРОВЕНЬ ПОКОРЁН</h2>
+          <p style="max-width:620px; color:#cbd5e1; line-height:1.5; font-size:16px;">
+            Вы успешно справились с комбинированными задачами в 2–3 действия, сняли телеметрию приборов и вывели физика Васю к лифту эвакуации!
+          </p>
+          <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin: 8px 0;">
+            <div class="f-item"><h4>Время миссии</h4><p>${Math.floor(sec / 60)} мин ${sec % 60} сек</p></div>
+            <div class="f-item"><h4>Всего попыток</h4><p>${state.totalAttempts}</p></div>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn btn-primary" onclick="location.reload()">🔄 НОВЫЙ ВАРИАНТ ЗАДАЧ</button>
+            <a href="index.html" class="btn btn-tablet" style="text-decoration:none;">🏠 В ГЛАВНОЕ МЕНЮ</a>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('submitCodeBtn').onclick = () => {
+      if (state.solved) return;
+      const raw = document.getElementById('codeInput').value.replace(',', '.');
+      const val = parseFloat(raw);
+      const fb = document.getElementById('feedbackBox');
+
+      if (isNaN(val)) {
+        fb.className = 'feedback err';
+        fb.textContent = 'Введите числовое значение в поле кода.';
+        return;
+      }
+
+      state.attempts++;
+      state.totalAttempts++;
+      document.getElementById('attemptBadge').textContent = `Попыток: ${state.attempts}`;
+
+      const t = state.tasks[state.stage];
+      if (Math.abs(val - t.answer) < 0.08) {
+        state.solved = true;
+        fb.className = 'feedback ok';
+        fb.innerHTML = `✅ <b>Код принят (${t.answer} ${t.unit})!</b> Инженерный шлюз №${state.stage + 1} открыт.`;
+        document.getElementById('codeInput').disabled = true;
+        document.getElementById('submitCodeBtn').disabled = true;
+
+        const nextBtn = document.getElementById('nextStageBtn');
+        nextBtn.style.display = 'block';
+        nextBtn.textContent = state.stage < 3 ? 'ПЕРЕЙТИ В СЛЕДУЮЩИЙ ОТСЕК ➔' : 'ЗАВЕРШИТЬ МИССИЮ 🏆';
+        animateUnlock();
+        renderMap();
+      } else {
+        fb.className = 'feedback err';
+        fb.innerHTML = `❌ <b>Отказ доступа:</b> ${t.diagnose(val)}`;
+      }
+    };
+
+    document.getElementById('codeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitCodeBtn').click();
+    });
+
+    document.getElementById('nextStageBtn').onclick = () => {
+      if (state.stage < 3) loadStage(state.stage + 1);
+      else showVictoryScreen();
+    };
+
+    const briefModal = document.getElementById('briefModal');
+    document.getElementById('startMissionBtn').onclick = () => briefModal.classList.remove('open');
+    document.getElementById('openBriefBtn').onclick = () => briefModal.classList.add('open');
+
+    const tabletModal = document.getElementById('tabletModal');
+    document.getElementById('openTabletBtn').onclick = () => tabletModal.classList.add('open');
+    document.getElementById('closeTabletBtn').onclick = () => tabletModal.classList.remove('open');
+    tabletModal.onclick = (e) => { if (e.target === tabletModal) tabletModal.classList.remove('open'); };
+
+    generateTasks();
+    loadStage(0);
+  </script>
+</body>
+</html>
