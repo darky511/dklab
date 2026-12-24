@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DK Lab — Интерактивные физические квесты и симуляции</title>
+
+  <!-- Мета-теги для красивой кликабельной карточки во ВКонтакте -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="DK Lab — Физические квесты и симуляции на пальцах" />
+  <meta property="og:description" content="Интерактивные лаборатории с физиком Васей: исследуй явления на стендах, считай по формулам и взламывай кодовые шлюзы!" />
+
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #060811;
+      --bg-card: #0f172a;
+      --bg-panel: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --rose: #f43f5e;
+      --purple: #818cf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: radial-gradient(circle at 18% 15%, #112244 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    /* Шапка-баннер DK Lab */
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+    .hero-left {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: var(--bg-main);
+      border: 2px solid var(--cyan);
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--text-main);
+    }
+    .brand-badge span { color: var(--amber); }
+    .tag-pill {
+      background: rgba(45, 212, 191, 0.14);
+      border: 1.5px solid var(--teal);
+      color: var(--teal);
+      font-family: 'Unbounded', sans-serif;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .hero h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(22px, 3.2vw, 32px);
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--cyan);
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    /* Панель фильтров */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .f-chip {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      color: var(--text-dim);
+      font-family: 'Rubik', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .f-chip:hover { border-color: var(--cyan); color: var(--text-main); }
+    .f-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    /* Сетка карточек квестов */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .sim-card {
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .sim-card.ready:hover {
+      transform: translateY(-4px);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.2);
+    }
+    .sim-card.soon {
+      opacity: 0.78;
+      border-style: dashed;
+    }
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .topic-badge {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .grade-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+    .sim-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .sim-card h2 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 17px;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+    .sim-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .topics-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mini-tag {
+      font-size: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--cyan);
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #2b3c56;
+    }
+    .launch-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #ffffff;
+      transition: 0.2s;
+    }
+    .launch-btn:hover {
+      box-shadow: 0 0 20px rgba(45, 212, 191, 0.45);
+    }
+    .soon-btn {
+      display: block;
+      text-align: center;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 12px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      color: var(--text-dim);
+      border: 1.5px solid var(--border);
+    }
+    footer {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Главная шапка лаборатории -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="brand-row">
+          <div class="brand-badge">DK <span>Lab</span></div>
+          <div class="tag-pill">ИНТЕРАКТИВНЫЕ СИМУЛЯЦИИ</div>
+        </div>
+        <h1>Физика в действии: <em>испытай стенд и взломай шлюз</em></h1>
+        <p>
+          Выбирай физический квест, экспериментируй с интерактивными установками, рассчитывай параметры по формулам и помогай физику Васе проходить уровни лаборатории.
+        </p>
+      </div>
+    </section>
+
+    <!-- Фильтры по разделам -->
+    <div class="filter-bar">
+      <div class="filter-chips" id="filterChips">
+        <button class="f-chip active" data-filter="all">Все лаборатории</button>
+        <button class="f-chip" data-filter="7 класс">7 класс</button>
+        <button class="f-chip" data-filter="Механика">Механика</button>
+        <button class="f-chip" data-filter="Электродинамика">Электродинамика</button>
+      </div>
+      <div style="font-size: 13px; color: var(--text-dim);" id="counterLabel">Доступно квестов: 1</div>
+    </div>
+
+    <!-- Сетка квестов -->
+    <main class="sim-grid" id="simGrid"></main>
+
+    <footer>
+      DK Lab • Наглядная физика и интерактивные тренажёры для школьников
+    </footer>
+  </div>
+
+  <script>
+    // Каталог твоих симуляций. Чтобы добавить новую игру — просто скопируй объект в этот массив!
+    const SIMULATIONS = [
+      {
+        title: 'Операция: Вектор (Побег из бункера)',
+        category: 'Механика',
+        grade: '7 класс',
+        icon: '🔐',
+        file: 'forces.html',
+        ready: true,
+        description: 'Аварийная блокировка заперла физика Васю под землёй. Испытай 4 лабораторных стенда, рассчитай точные коды и открой все гермошлюзы на поверхность.',
+        tags: ['Сила тяжести', 'Сила упругости', 'Сила трения', 'Сложение сил']
+      },
+      {
+        title: 'Тайна золотого правила: Рычаги и блоки',
+        category: 'Механика',
+        grade: '7 класс',
+        icon: '⚖️',
+        file: 'mechanisms.html',
+        ready: false,
+        description: 'Уравновесь гигантский груз на качелях, собери систему из неподвижных и подвижных блоков и рассчитай КПД реального подъёмника.',
+        tags: ['Момент силы', 'Равновесие рычага', 'Блоки', 'КПД']
+      },
+      {
+        title: 'Ловушка Кулона: Мир невидимых полей',
+        category: 'Электродинамика',
+        grade: '8 класс',
+        icon: '⚡',
+        file: 'electrostatics.html',
+        ready: false,
+        description: 'Управляй зарядами в испытательной камере, складывай векторы напряжённости поля и подбери ключ к энергетическому щиту.',
+        tags: ['Электризация', 'Закон Кулона', 'Суперпозиция полей']
+      }
+    ];
+
+    const grid = document.getElementById('simGrid');
+    const counterLabel = document.getElementById('counterLabel');
+
+    function renderSimulations(filter = 'all') {
+      grid.innerHTML = '';
+      const filtered = SIMULATIONS.filter(item =>
+        filter === 'all' || item.category === filter || item.grade === filter
+      );
+
+      const readyCount = filtered.filter(i => i.ready).length;
+      counterLabel.textContent = `Активных квестов в разделе: ${readyCount}`;
+
+      filtered.forEach(sim => {
+        const card = document.createElement('article');
+        card.className = `sim-card ${sim.ready ? 'ready' : 'soon'}`;
+
+        const tagsHtml = sim.tags.map(t => `<span class="mini-tag">${t}</span>`).join('');
+        const actionHtml = sim.ready
+          ? `<a href="${sim.file}" class="launch-btn">ЗАПУСТИТЬ КВЕСТ ➔</a>`
+          : `<div class="soon-btn">⏳ СКОРО В ЛАБОРАТОРИИ</div>`;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-meta">
+              <span class="topic-badge">${sim.category}</span>
+              <span class="grade-badge">${sim.grade}</span>
+            </div>
+            <div class="sim-icon">${sim.icon}</div>
+            <h2>${sim.title}</h2>
+            <p class="sim-desc">${sim.description}</p>
+            <div class="topics-list">${tagsHtml}</div>
+          </div>
+          <div>${actionHtml}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.f-chip').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.f-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSimulations(btn.dataset.filter);
+      };
+    });
+
+    renderSimulations('all');
+  </script>
+</body>
+</html>
